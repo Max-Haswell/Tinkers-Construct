@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to process, e.g. v1.15.11-GTNH-v1'
+        description: 'Release tag to process, e.g. 1.15.11-GTNH-v1'
         required: true
         type: string
 
@@ -22,6 +22,7 @@ jobs:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Wait for build assets
+        if: github.event_name == 'push'
         run: |
           for i in $(seq 1 120); do
             NAMES=$(gh release view "$TAG" --json assets -q '.assets[].name' 2>/dev/null || true)
@@ -37,11 +38,25 @@ jobs:
 
       - name: Rename main jar and remove other assets
         run: |
+          TARGET="Tinkers.Construct-v$TAG.jar"
+          NAMES=$(gh release view "$TAG" --json assets -q '.assets[].name')
+          SOURCE=""
+          for candidate in "TConstruct-$TAG.jar" "Tinkers.Construct-$TAG.jar"; do
+            if [[ "$candidate" != "$TARGET" ]] && echo "$NAMES" | grep -qx "$candidate"; then
+              SOURCE="$candidate"
+              break
+            fi
+          done
           mkdir -p dist && cd dist
-          gh release download "$TAG" -p "TConstruct-$TAG.jar"
-          mv "TConstruct-$TAG.jar" "Tinkers.Construct-$TAG.jar"
-          gh release upload "$TAG" "Tinkers.Construct-$TAG.jar"
-          gh release delete-asset "$TAG" "TConstruct-$TAG.jar" --yes
-          gh release delete-asset "$TAG" "TConstruct-$TAG-api.jar" --yes
-          gh release delete-asset "$TAG" "TConstruct-$TAG-dev.jar" --yes
-          gh release delete-asset "$TAG" "TConstruct-$TAG-sources.jar" --yes
+          if [[ -n "$SOURCE" ]]; then
+            gh release download "$TAG" -p "$SOURCE"
+            mv "$SOURCE" "$TARGET"
+            gh release upload "$TAG" "$TARGET" --clobber
+            gh release delete-asset "$TAG" "$SOURCE" --yes
+          else
+            echo "No source jar found to rename; checking target exists"
+            echo "$NAMES" | grep -qx "$TARGET"
+          fi
+          for extra in "TConstruct-$TAG-api.jar" "TConstruct-$TAG-dev.jar" "TConstruct-$TAG-sources.jar"; do
+            if echo "$NAMES" | grep -qx "$extra"; then gh release delete-asset "$TAG" "$extra" --yes; fi
+          done
