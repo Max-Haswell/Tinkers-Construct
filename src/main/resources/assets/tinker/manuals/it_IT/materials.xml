@@ -703,7 +703,7 @@ Classe: Arma da mischia pesante</text>
 <text>Una lega costituita da ferro. Sembra essere fatto da ferro, smeraldo e sangue.
 - Richiede una fonderia</text>
 <material>
-<toolmaterial>Pigiron</toolmaterial>
+<toolmaterial>PigIron</toolmaterial>
  <main>pigironingot</main>
 </material>
 </page>

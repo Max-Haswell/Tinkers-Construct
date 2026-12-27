@@ -711,7 +711,7 @@ Shift+ПКМ: Поставить предмет
 <text>Сплав железа. Кажется сделано из крови, железа и изумрудов.
 - Требуется плавильня</text>
 <material>
-<toolmaterial>Pigiron</toolmaterial>
+<toolmaterial>PigIron</toolmaterial>
  <main>pigironingot</main>
 </material>
 </page>

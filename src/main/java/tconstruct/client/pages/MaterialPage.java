@@ -11,6 +11,7 @@ import org.w3c.dom.NodeList;
 
 import mantle.client.pages.BookPage;
 import mantle.lib.client.MantleClientRegistry;
+import tconstruct.TConstruct;
 import tconstruct.library.TConstructRegistry;
 import tconstruct.library.crafting.PatternBuilder;
 import tconstruct.library.tools.ToolMaterial;
@@ -44,8 +45,13 @@ public class MaterialPage extends BookPage {
         nodes = element.getElementsByTagName("material").item(0).getChildNodes();
 
         icons[1] = MantleClientRegistry.getManualIcon(nodes.item(1).getTextContent());
-        icons[2] = PatternBuilder.instance.getShardFromSet(material.name());
-        icons[3] = PatternBuilder.instance.getRodFromSet(material.name());
+        if (material != null) {
+            icons[2] = PatternBuilder.instance.getShardFromSet(material.name());
+            icons[3] = PatternBuilder.instance.getRodFromSet(material.name());
+        } else {
+            // Unknown material name in the manual XML: show the page without stats instead of crashing
+            TConstruct.logger.warn("Unknown toolmaterial for manual page '" + title + "'");
+        }
     }
 
     @Override
@@ -91,6 +97,8 @@ public class MaterialPage extends BookPage {
         }
         manual.fonts.drawString("\u00a7n" + title, localWidth + 70, localHeight + 4, 0);
         manual.fonts.drawSplitString(iconText, localWidth, localHeight + 16, 178, 0);
+
+        if (material == null) return;
 
         manual.fonts.drawString(mat + ": ", localWidth + 108, localHeight + 40, 0);
         manual.fonts.drawString(shard + ": ", localWidth + 108, localHeight + 72, 0);
