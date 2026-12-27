@@ -77,7 +77,7 @@ public class TVillageTrades implements IVillageTradeHandler {
         int num = ingredient.stackSize;
         if (ingredient2 != null) num += ingredient2.stackSize;
 
-        return Math.max(1, Math.round((num - 5) / 4));
+        return Math.max(1, Math.round((num - 5) / 4f)); // float division so Math.round actually rounds
     }
 
     private ItemStack getIngredient(Random random, ItemStack ingredient) {
