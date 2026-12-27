@@ -80,7 +80,7 @@ public class CustomFont {
                 g.setFont(Font.createFont(Font.TRUETYPE_FONT, (File) font).deriveFont((float) size));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            tconstruct.TConstruct.logger.error("Failed to load custom font", e);
         }
 
         g.setColor(new Color(255, 255, 255, 0));

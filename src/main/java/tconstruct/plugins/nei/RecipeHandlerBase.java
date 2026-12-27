@@ -12,6 +12,8 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidBlock;
 import net.minecraftforge.fluids.IFluidContainerItem;
 
+import tconstruct.TConstruct;
+
 import codechicken.nei.recipe.TemplateRecipeHandler;
 
 public abstract class RecipeHandlerBase extends TemplateRecipeHandler {
@@ -31,7 +33,7 @@ public abstract class RecipeHandlerBase extends TemplateRecipeHandler {
                 super.loadCraftingRecipes(outputId, results);
             }
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            TConstruct.logger.error("Failed to load NEI crafting recipes for " + outputId, ex);
         }
     }
 
@@ -52,7 +54,7 @@ public abstract class RecipeHandlerBase extends TemplateRecipeHandler {
                 super.loadUsageRecipes(inputId, ingredients);
             }
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            TConstruct.logger.error("Failed to load NEI usage recipes for " + inputId, ex);
         }
     }
 

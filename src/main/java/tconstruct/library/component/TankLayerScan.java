@@ -348,7 +348,7 @@ public class TankLayerScan extends LogicComponent {
     /* Checking for valid structures */
 
     public void recheckStructure() {
-        System.out.println("Rechecking structure");
+        TConstruct.logger.debug("Rechecking structure");
         int height = -1;
         for (CoordTuple coord : blockCoords) {
             TileEntity servant = world.getTileEntity(coord.x, coord.y, coord.z);
@@ -359,7 +359,7 @@ public class TankLayerScan extends LogicComponent {
                 if (canPass) continue;
             }
             if (!canPass) {
-                System.out.println("Coord: " + coord);
+                TConstruct.logger.debug("Invalid structure block at: " + coord);
                 height = coord.y;
                 break;
             }

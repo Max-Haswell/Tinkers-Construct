@@ -84,14 +84,13 @@ public class TProxyClient extends TProxyCommon {
     }
 
     Document readManual(String location, DocumentBuilderFactory dbFactory) {
-        try {
-            InputStream stream = TConstruct.class.getResourceAsStream(location);
+        try (InputStream stream = TConstruct.class.getResourceAsStream(location)) {
             DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
             Document doc = dBuilder.parse(stream);
             doc.getDocumentElement().normalize();
             return doc;
         } catch (Exception e) {
-            e.printStackTrace();
+            TConstruct.logger.error("Failed to read manual " + location, e);
             return null;
         }
     }
