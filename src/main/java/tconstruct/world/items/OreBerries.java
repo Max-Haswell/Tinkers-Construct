@@ -150,7 +150,10 @@ public class OreBerries extends CraftingItem {
             if (currentEffect.getPotionID() == Integer.parseInt(parameters[0])) {
                 duration = Math.min(Integer.parseInt(parameters[3]), currentEffect.getDuration() + 40);
                 amplifier = currentEffect.getAmplifier() + 1;
-                int step = Integer.parseInt(parameters[3]) / (Integer.parseInt(parameters[4]) + 1 - amplifier) - 80;
+                int divisor = Integer.parseInt(parameters[4]) + 1 - amplifier;
+                // already at max amplifier: keep the current level instead of dividing by zero
+                if (divisor <= 0) break;
+                int step = Integer.parseInt(parameters[3]) / divisor - 80;
                 amplifier += Math.min(Integer.parseInt(parameters[3]) - 1, (duration >= step * amplifier ? 1 : 0));
                 break;
             }
