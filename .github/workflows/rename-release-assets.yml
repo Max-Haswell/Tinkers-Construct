@@ -2,7 +2,7 @@ name: Rename release assets
 
 on:
   push:
-    tags: [ 'v*-GTNH-v*' ]
+    tags: [ '*-GTNH-v*' ]
   workflow_dispatch:
     inputs:
       tag:
