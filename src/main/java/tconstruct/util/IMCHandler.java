@@ -95,6 +95,10 @@ public final class IMCHandler {
                     }
 
                     ItemStack item = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Item"));
+                    if (item == null) {
+                        FMLLog.bigWarning("PartBuilder IMC: No valid Item for material ID " + matID);
+                        continue;
+                    }
                     ItemStack shard = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Shard")); // optional
 
                     ItemStack rod = new ItemStack(TinkerTools.toolRod, 1, matID);
@@ -278,6 +282,10 @@ public final class IMCHandler {
                     ItemStack item = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Item"));
                     ItemStack block = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Block"));
                     int temperature = tag.getInteger("Temperature");
+                    if (item == null || block == null) {
+                        FMLLog.bigWarning("Melting IMC: Item or Block is missing or invalid");
+                        continue;
+                    }
 
                     if (FluidType.getFluidType(liquid.getFluid()) == null) FluidType.registerFluidType(
                             liquid.getFluid().getName(),
