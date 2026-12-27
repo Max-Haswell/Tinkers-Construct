@@ -38,9 +38,10 @@ jobs:
 
       - name: Rename main jar and remove other assets
         run: |
-          # Tag has no "v" (1.15.11-GTNH-6); the file name keeps it: Tinkers.Construct-v1.15.11-GTNH-v6.jar
+          # Tag: 1.15.11-GTNH-vN; file name: Tinkers.Construct-v1.15.11-GTNH-vN.jar
           BASE="${TAG%-GTNH-*}"
           REV="${TAG##*-GTNH-}"
+          REV="${REV#v}"  # tags are 1.15.11-GTNH-N or 1.15.11-GTNH-vN
           TARGET="Tinkers.Construct-v${BASE}-GTNH-v${REV}.jar"
           NAMES=$(gh release view "$TAG" --json assets -q '.assets[].name')
           SOURCE=""
