@@ -2,6 +2,7 @@ package tconstruct.modifiers.tools;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.oredict.OreDictionary;
 
 import tconstruct.library.crafting.PatternBuilder;
 import tconstruct.library.modifier.ItemModifier;
@@ -11,6 +12,13 @@ import tconstruct.library.tools.ToolCore;
 /* Little mod for actually adding the lapis modifier */
 
 public class ModRepair extends ItemModifier {
+
+    /**
+     * Head material ID of platinum ("Shiny") tools. Platinum ingots from Thermal Foundation and Industrial Upgrade
+     * are registered under the "ingotPlatinum" ore dictionary name, so they can repair these heads.
+     */
+    static final int PLATINUM_HEAD_ID = 1024;
+    static final int PLATINUM_REPAIR_VALUE = 2;
 
     public ModRepair() {
         super(new ItemStack[0], 0, "");
@@ -28,7 +36,7 @@ public class ModRepair extends ItemModifier {
             int headID = tags.getInteger("Head");
             boolean areInputsValid = true;
             for (ItemStack curInput : input) {
-                if (curInput != null && headID != PatternBuilder.instance.getPartID(curInput)) {
+                if (curInput != null && !isValidRepairInput(headID, curInput)) {
                     areInputsValid = false;
                     break;
                 }
@@ -40,6 +48,27 @@ public class ModRepair extends ItemModifier {
         return false;
     }
 
+    private static int readHeadID(ItemStack tool) {
+        return tool.getTagCompound().getCompoundTag("InfiTool").getInteger("Head");
+    }
+
+    static boolean isPlatinumIngot(ItemStack stack) {
+        for (ItemStack ore : OreDictionary.getOres("ingotPlatinum")) {
+            if (OreDictionary.itemMatches(ore, stack, false)) return true;
+        }
+        return false;
+    }
+
+    static boolean isValidRepairInput(int headID, ItemStack input) {
+        if (headID == PatternBuilder.instance.getPartID(input)) return true;
+        return headID == PLATINUM_HEAD_ID && isPlatinumIngot(input);
+    }
+
+    static int getRepairValue(int headID, ItemStack input) {
+        if (headID == PLATINUM_HEAD_ID && isPlatinumIngot(input)) return PLATINUM_REPAIR_VALUE;
+        return PatternBuilder.instance.getPartValue(input);
+    }
+
     private boolean calculateIfNecessary(ItemStack tool, ItemStack[] input) {
         NBTTagCompound tags = tool.getTagCompound().getCompoundTag("InfiTool");
         int damage = tags.getInteger("Damage");
@@ -47,7 +76,7 @@ public class ModRepair extends ItemModifier {
         int materialValue = 0;
         for (ItemStack curInput : input) {
             if (curInput != null) {
-                materialValue += PatternBuilder.instance.getPartValue(curInput);
+                materialValue += getRepairValue(readHeadID(tool), curInput);
                 numInputs++;
             }
         }
@@ -92,7 +121,7 @@ public class ModRepair extends ItemModifier {
         int materialValue = 0;
         for (ItemStack curInput : input) {
             if (curInput != null) {
-                materialValue += PatternBuilder.instance.getPartValue(curInput);
+                materialValue += getRepairValue(readHeadID(tool), curInput);
                 itemsUsed++;
             }
         }
