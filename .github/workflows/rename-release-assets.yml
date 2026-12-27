@@ -1,0 +1,40 @@
+name: Rename release assets
+
+on:
+  push:
+    tags: [ 'v*-GTNH-v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Wait for build assets
+        run: |
+          for i in $(seq 1 120); do
+            NAMES=$(gh release view "$TAG" --json assets -q '.assets[].name' 2>/dev/null || true)
+            if echo "$NAMES" | grep -qx "TConstruct-$TAG.jar" \
+              && echo "$NAMES" | grep -qx "TConstruct-$TAG-api.jar" \
+              && echo "$NAMES" | grep -qx "TConstruct-$TAG-dev.jar" \
+              && echo "$NAMES" | grep -qx "TConstruct-$TAG-sources.jar"; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Build assets did not appear in time" && exit 1
+
+      - name: Rename main jar and remove other assets
+        run: |
+          mkdir -p dist && cd dist
+          gh release download "$TAG" -p "TConstruct-$TAG.jar"
+          mv "TConstruct-$TAG.jar" "Tinkers.Construct-$TAG.jar"
+          gh release upload "$TAG" "Tinkers.Construct-$TAG.jar"
+          gh release delete-asset "$TAG" "TConstruct-$TAG.jar" --yes
+          gh release delete-asset "$TAG" "TConstruct-$TAG-api.jar" --yes
+          gh release delete-asset "$TAG" "TConstruct-$TAG-dev.jar" --yes
+          gh release delete-asset "$TAG" "TConstruct-$TAG-sources.jar" --yes
