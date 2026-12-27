@@ -32,7 +32,11 @@ public class TinkerTE4 {
     @Handler
     public void init() {
         TConstruct.logger.info("Thermal Expansion detected. Adding Pulverizer & Induction Smelter recipes");
-        ItemStack crystalCinnabar = OreDictionary.getOres("crystalCinnabar").get(0);
+        java.util.List<ItemStack> cinnabarOres = OreDictionary.getOres("crystalCinnabar");
+        ItemStack crystalCinnabar = cinnabarOres.isEmpty() ? null : cinnabarOres.get(0);
+        if (crystalCinnabar == null) {
+            TConstruct.logger.warn("No crystalCinnabar in OreDictionary; skipping recipes that use it");
+        }
 
         TE4Helper.addPulverizerRecipe(
                 1000,
@@ -62,7 +66,7 @@ public class TinkerTE4 {
         TE4Helper.addSmelterRecipe(
                 12000,
                 new ItemStack(TinkerWorld.oreSlag, 1, 1),
-                crystalCinnabar.copy(),
+                crystalCinnabar == null ? null : crystalCinnabar.copy(),
                 new ItemStack(TinkerTools.materials, 3, 3),
                 new ItemStack(Items.iron_ingot),
                 100);
@@ -75,7 +79,7 @@ public class TinkerTE4 {
         TE4Helper.addSmelterRecipe(
                 12000,
                 new ItemStack(TinkerWorld.oreSlag, 1, 2),
-                crystalCinnabar.copy(),
+                crystalCinnabar == null ? null : crystalCinnabar.copy(),
                 new ItemStack(TinkerTools.materials, 3, 4),
                 new ItemStack(Items.gold_ingot),
                 100);

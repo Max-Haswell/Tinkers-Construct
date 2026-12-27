@@ -42,9 +42,11 @@ public class MaterialPage extends BookPage {
             material = TConstructRegistry.getMaterial(nodes.item(0).getTextContent());
         else material = TConstructRegistry.getMaterial(title);
 
-        nodes = element.getElementsByTagName("material").item(0).getChildNodes();
-
-        icons[1] = MantleClientRegistry.getManualIcon(nodes.item(1).getTextContent());
+        // Look up <main> by name: localized files have a <toolmaterial> node before it, so a fixed child index is wrong
+        nodes = element.getElementsByTagName("main");
+        if (nodes != null && nodes.getLength() > 0)
+            icons[1] = MantleClientRegistry.getManualIcon(nodes.item(0).getTextContent());
+        else icons[1] = MantleClientRegistry.getManualIcon("");
         if (material != null) {
             icons[2] = PatternBuilder.instance.getShardFromSet(material.name());
             icons[3] = PatternBuilder.instance.getRodFromSet(material.name());

@@ -41,7 +41,7 @@ public class TE4Helper {
     public static void addPulverizerRecipe(int energy, ItemStack input, ItemStack primaryOutput,
             ItemStack secondaryOutput, int secondaryChance) {
 
-        if (input == null || primaryOutput == null || secondaryOutput == null) {
+        if (input == null || primaryOutput == null) {
             return;
         }
         NBTTagCompound toSend = new NBTTagCompound();
@@ -53,7 +53,9 @@ public class TE4Helper {
 
         input.writeToNBT(toSend.getCompoundTag("input"));
         primaryOutput.writeToNBT(toSend.getCompoundTag("primaryOutput"));
-        secondaryOutput.writeToNBT(toSend.getCompoundTag("secondaryOutput"));
+        if (secondaryOutput != null) {
+            secondaryOutput.writeToNBT(toSend.getCompoundTag("secondaryOutput"));
+        }
         toSend.setInteger("secondaryChance", secondaryChance);
 
         FMLInterModComms.sendMessage("ThermalExpansion", "PulverizerRecipe", toSend);
@@ -73,7 +75,7 @@ public class TE4Helper {
     public static void addSawmillRecipe(int energy, ItemStack input, ItemStack primaryOutput, ItemStack secondaryOutput,
             int secondaryChance) {
 
-        if (input == null || primaryOutput == null || secondaryOutput == null) {
+        if (input == null || primaryOutput == null) {
             return;
         }
         NBTTagCompound toSend = new NBTTagCompound();
@@ -85,7 +87,9 @@ public class TE4Helper {
 
         input.writeToNBT(toSend.getCompoundTag("input"));
         primaryOutput.writeToNBT(toSend.getCompoundTag("primaryOutput"));
-        secondaryOutput.writeToNBT(toSend.getCompoundTag("secondaryOutput"));
+        if (secondaryOutput != null) {
+            secondaryOutput.writeToNBT(toSend.getCompoundTag("secondaryOutput"));
+        }
         toSend.setInteger("secondaryChance", secondaryChance);
 
         FMLInterModComms.sendMessage("ThermalExpansion", "SawmillRecipe", toSend);
@@ -106,7 +110,7 @@ public class TE4Helper {
     public static void addSmelterRecipe(int energy, ItemStack primaryInput, ItemStack secondaryInput,
             ItemStack primaryOutput, ItemStack secondaryOutput, int secondaryChance) {
 
-        if (primaryInput == null || secondaryInput == null || primaryOutput == null || secondaryOutput == null) {
+        if (primaryInput == null || secondaryInput == null || primaryOutput == null) {
             return;
         }
         NBTTagCompound toSend = new NBTTagCompound();
@@ -120,7 +124,9 @@ public class TE4Helper {
         primaryInput.writeToNBT(toSend.getCompoundTag("primaryInput"));
         secondaryInput.writeToNBT(toSend.getCompoundTag("secondaryInput"));
         primaryOutput.writeToNBT(toSend.getCompoundTag("primaryOutput"));
-        secondaryOutput.writeToNBT(toSend.getCompoundTag("secondaryOutput"));
+        if (secondaryOutput != null) {
+            secondaryOutput.writeToNBT(toSend.getCompoundTag("secondaryOutput"));
+        }
         toSend.setInteger("secondaryChance", secondaryChance);
 
         FMLInterModComms.sendMessage("ThermalExpansion", "SmelterRecipe", toSend);
