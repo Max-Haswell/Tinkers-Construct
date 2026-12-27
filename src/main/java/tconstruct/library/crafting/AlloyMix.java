@@ -47,6 +47,9 @@ public class AlloyMix {
 
         if (copyMix.size() > 0) return null;
 
+        // Nothing was matched (e.g. no mixers and no liquids): avoid list.get(0) on an empty list
+        if (effectiveAmount.isEmpty()) return null;
+
         // Remove old liquids
         int low = getLowestAmount(effectiveAmount);
         ArrayList<FluidStack> copyMix2 = new ArrayList<>(mixers);

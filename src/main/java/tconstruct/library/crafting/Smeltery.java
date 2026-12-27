@@ -122,6 +122,10 @@ public class Smeltery {
      * @param mixers the liquids to be mixed. Quantities are used as ratios
      */
     public static void addAlloyMixing(FluidStack result, FluidStack... mixers) {
+        if (result == null || mixers == null || mixers.length == 0) return;
+        for (FluidStack mixer : mixers) {
+            if (mixer == null) return;
+        }
         final ArrayList<FluidStack> inputs = new ArrayList<>(Arrays.asList(mixers));
         instance.alloys.add(new AlloyMix(result, inputs));
     }

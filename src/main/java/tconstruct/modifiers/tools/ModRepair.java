@@ -83,7 +83,7 @@ public class ModRepair extends ItemModifier {
         if (numInputs == 0) return false;
 
         int totalRepairValue = calculateIncrease(tool, materialValue, numInputs);
-        float averageRepairValue = totalRepairValue / numInputs;
+        float averageRepairValue = (float) totalRepairValue / numInputs;
 
         return numInputs == 1 || (damage - totalRepairValue >= -averageRepairValue);
     }
