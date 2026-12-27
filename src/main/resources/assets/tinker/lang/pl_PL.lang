@@ -18,7 +18,6 @@ ToolStation.PatternShaper.name=Odciskanie szablonów
 ToolStation.CastingTable.name=Odlewanie
 
 tile.ToolForge.name=Tool Forge
-tile.CraftingStation.name=Crafting Station
 tile.Armor.DryingRack.name=Suszarka
 CraftedSoil.Slime.name=Szlamowate błoto
 CraftedSoil.Grout.name=Cement
