@@ -152,7 +152,19 @@ public class ToolStationGui extends GuiContainer implements INEIGuiHandler {
      */
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-        this.fontRendererObj.drawString(StatCollector.translateToLocal(logic.getInvName()), 116, 8, 0x000000);
+        // The rename field starts at x = 70 + 110; shrink long titles (e.g. Russian) so they don't run into it
+        String title = StatCollector.translateToLocal(logic.getInvName());
+        int maxTitleWidth = (70 + 110) - 116 - 4;
+        int titleWidth = this.fontRendererObj.getStringWidth(title);
+        if (titleWidth > maxTitleWidth) {
+            float scale = maxTitleWidth / (float) titleWidth;
+            GL11.glPushMatrix();
+            GL11.glScalef(scale, scale, 1F);
+            this.fontRendererObj.drawString(title, (int) (116 / scale), (int) (8 / scale), 0x000000);
+            GL11.glPopMatrix();
+        } else {
+            this.fontRendererObj.drawString(title, 116, 8, 0x000000);
+        }
         this.fontRendererObj
                 .drawString(StatCollector.translateToLocal("container.inventory"), 118, this.ySize - 96 + 2, 0x000000);
         this.text.drawTextBox();
