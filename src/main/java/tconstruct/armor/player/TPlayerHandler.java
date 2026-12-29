@@ -1,7 +1,6 @@
 package tconstruct.armor.player;
 
 import java.io.BufferedReader;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
@@ -346,19 +345,15 @@ public class TPlayerHandler {
             URLConnection con = url.openConnection();
             con.setConnectTimeout(timeout);
             con.setReadTimeout(timeout);
-            InputStream io = con.getInputStream();
-            BufferedReader br = new BufferedReader(new InputStreamReader(io));
-
-            String nick;
-            int linetracker = 1;
-            while ((nick = br.readLine()) != null) {
-                if (!nick.startsWith("--")) {
-                    stickUsers.add(nick);
+            // try-with-resources: the stream is closed even if reading fails
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(con.getInputStream()))) {
+                String nick;
+                while ((nick = br.readLine()) != null) {
+                    if (!nick.startsWith("--")) {
+                        stickUsers.add(nick);
+                    }
                 }
-                linetracker++;
             }
-
-            br.close();
         } catch (Exception e) {
             TConstruct.logger.error(e.getMessage() != null ? e.getMessage() : "UNKOWN DL ERROR", e);
         }
