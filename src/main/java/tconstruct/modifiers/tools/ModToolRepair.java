@@ -3,7 +3,6 @@ package tconstruct.modifiers.tools;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
-import tconstruct.library.crafting.PatternBuilder;
 import tconstruct.library.modifier.IModifyable;
 import tconstruct.library.modifier.ItemModifier;
 import tconstruct.library.tools.AbilityHelper;
@@ -27,7 +26,7 @@ public class ModToolRepair extends ItemModifier {
             int headID = tags.getInteger("Head");
             boolean areInputsValid = true;
             for (ItemStack curInput : input) {
-                if (curInput != null && headID != PatternBuilder.instance.getPartID(curInput)) {
+                if (curInput != null && !ModRepair.isValidRepairInput(headID, curInput)) {
                     areInputsValid = false;
                     break;
                 }
@@ -42,11 +41,12 @@ public class ModToolRepair extends ItemModifier {
     private boolean calculateIfNecessary(ItemStack tool, ItemStack[] input) {
         NBTTagCompound tags = tool.getTagCompound().getCompoundTag("InfiTool");
         int damage = tags.getInteger("Damage");
+        int headID = tags.getInteger("Head");
         int numInputs = 0;
         int materialValue = 0;
         for (ItemStack curInput : input) {
             if (curInput != null) {
-                materialValue += PatternBuilder.instance.getPartValue(curInput);
+                materialValue += ModRepair.getRepairValue(headID, curInput);
                 numInputs++;
             }
         }
@@ -86,12 +86,13 @@ public class ModToolRepair extends ItemModifier {
         tags.setBoolean("Broken", false);
         int damage = tags.getInteger("Damage");
         int dur = tags.getInteger("BaseDurability");
+        int headID = tags.getInteger("Head");
         int itemsUsed = 0;
 
         int materialValue = 0;
         for (ItemStack curInput : input) {
             if (curInput != null) {
-                materialValue += PatternBuilder.instance.getPartValue(curInput);
+                materialValue += ModRepair.getRepairValue(headID, curInput);
                 itemsUsed++;
             }
         }
