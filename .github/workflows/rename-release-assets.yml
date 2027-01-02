@@ -2,7 +2,7 @@ name: Rename release assets
 
 on:
   push:
-    tags: [ '*-GTNH-*' ]
+    tags: [ '*-GTNH-*', '[0-9]*.[0-9]*.[0-9]*' ]
   workflow_dispatch:
     inputs:
       tag:
@@ -39,10 +39,16 @@ jobs:
       - name: Rename main jar and remove other assets
         run: |
           # Tag: 1.15.11-GTNH-vN; file name: Tinkers.Construct-v1.15.11-GTNH-vN.jar
-          BASE="${TAG%-GTNH-*}"
-          REV="${TAG##*-GTNH-}"
-          REV="${REV#v}"  # tags are 1.15.11-GTNH-N or 1.15.11-GTNH-vN
-          TARGET="Tinkers.Construct-v${BASE}-GTNH-v${REV}.jar"
+          if [[ "$TAG" == *-GTNH-* ]]; then
+            # old scheme: tag 1.15.11-GTNH-N / 1.15.11-GTNH-vN -> Tinkers.Construct-v1.15.11-GTNH-vN.jar
+            BASE="${TAG%-GTNH-*}"
+            REV="${TAG##*-GTNH-}"
+            REV="${REV#v}"
+            TARGET="Tinkers.Construct-v${BASE}-GTNH-v${REV}.jar"
+          else
+            # new scheme: tag 11.0.0 -> Tinkers.Construct-v11.jar (major number = release number)
+            TARGET="Tinkers.Construct-v${TAG%%.*}.jar"
+          fi
           NAMES=$(gh release view "$TAG" --json assets -q '.assets[].name')
           SOURCE=""
           for candidate in "TConstruct-$TAG.jar" "Tinkers.Construct-$TAG.jar"; do
